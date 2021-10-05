@@ -26,26 +26,52 @@
 
   var labs = [];
 
+  var future = false
+
   var lowSet = []
+  var lowSetFuture = []
   var currentLow = 50;
 
   var midSet = []
+  var midSetFuture = []
   var currentMid = 65;
 
   var highSet = []
+  var highSetFuture = []
   var currentHigh = 83;
 
   for (var day = startDate; day <= endDate; day.setDate(day.getDate() + 1)) {
 
     labs.push(day.getDate());
     
-    lowSet.push(currentLow);
-    midSet.push(currentMid);
-    highSet.push(currentHigh);
+    if (!future) {
+      lowSet.push(currentLow);
+      midSet.push(currentMid);
+      highSet.push(currentHigh);
+      if (day.getDate() === now.getDate() && day.getMonth === now.getMonth) {
+        future = true;
+        lowSetFuture.push(currentLow);
+        midSetFuture.push(currentMid);
+        highSetFuture.push(currentHigh);
+      } else {
+        lowSetFuture.push(null);
+        midSetFuture.push(null);
+        highSetFuture.push(null);
+      }
+    } else {
+      lowSet.push(null);
+      midSet.push(null);
+      highSet.push(null);
+      lowSetFuture.push(currentLow);
+      midSetFuture.push(currentMid);
+      highSetFuture.push(currentHigh);
+    }
 
     currentLow = currentLow + 50;
     currentMid = currentMid + 65;
     currentHigh = currentHigh + 83;
+
+    
 
   }
 
@@ -62,26 +88,56 @@
       datasets: [{
         data: lowSet,
         lineTension: 0,
-        backgroundColor: 'transparent',
+        //backgroundColor: 'transparent',
         borderColor: '#007bff',
         borderWidth: 4,
-        pointBackgroundColor: '#007bff'
+        pointBackgroundColor: '#007bff',
+        fill:true
       },
       {
         data: midSet,
         lineTension: 0,
-        backgroundColor: 'transparent',
+        //backgroundColor: 'transparent',
         borderColor: '#bbff00',
         borderWidth: 4,
-        pointBackgroundColor: '#bbff00'
+        pointBackgroundColor: '#bbff00',
+        fill:true
       },
       {
         data: highSet,
         lineTension: 0,
-        backgroundColor: 'transparent',
+        //backgroundColor: 'transparent',
         borderColor: '#ff7b00',
         borderWidth: 4,
-        pointBackgroundColor: '#ff7b00'
+        pointBackgroundColor: '#ff7b00',
+        fill:true
+      },
+      {
+        data: lowSetFuture,
+        lineTension: 0,
+        //backgroundColor: 'transparent',
+        borderColor: '#007bff',
+        borderWidth: 4,
+        pointBackgroundColor: '#007bff',
+        fill:false
+      },
+      {
+        data: midSetFuture,
+        lineTension: 0,
+        //backgroundColor: 'transparent',
+        borderColor: '#bbff00',
+        borderWidth: 4,
+        pointBackgroundColor: '#bbff00',
+        fill:false
+      },
+      {
+        data: highSetFuture,
+        lineTension: 0,
+        //backgroundColor: 'transparent',
+        borderColor: '#ff7b00',
+        borderWidth: 4,
+        pointBackgroundColor: '#ff7b00',
+        fill:false
       }]
     },
     options: {
@@ -94,6 +150,11 @@
       },
       legend: {
         display: false
+      },
+      plugins: {
+        filler: {
+            propagate: false
+        }
       }
     }
   })

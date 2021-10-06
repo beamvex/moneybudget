@@ -3,6 +3,11 @@
 (function () {
   'use strict'
 
+  let tblHead = document.getElementById('valuesTable_head')
+  let tblBody = document.getElementById('valuesTable_body')
+
+  console.log(tblHead)
+
   let now = new Date();
   let startDate = new Date();
   let endDate = new Date();
@@ -40,9 +45,34 @@
   var highSetFuture = []
   var currentHigh = 83;
 
+  var tr = tblHead.getElementsByTagName('tr')[0];
+  
+  var trLow = document.createElement('tr')
+  var tdLow = document.createElement('td')
+  tdLow.appendChild(document.createTextNode('Low'))
+  trLow.appendChild(tdLow)
+
+  var trMid = document.createElement('tr')
+  var tdMid = document.createElement('td')
+  tdMid.appendChild(document.createTextNode('Mid'))
+  trMid.appendChild(tdMid)
+
+  var trHigh = document.createElement('tr')
+  var tdHigh = document.createElement('td')
+  tdHigh.appendChild(document.createTextNode('High'))
+  trHigh.appendChild(tdHigh)
+
+  tblBody.appendChild(trLow);
+  tblBody.appendChild(trMid);
+  tblBody.appendChild(trHigh);
+
   for (var day = startDate; day <= endDate; day.setDate(day.getDate() + 1)) {
 
     labs.push(day.getDate());
+
+    let th = document.createElement("th")
+    th.appendChild(document.createTextNode(day.getDate() + '/' + (day.getMonth()+1)))
+    tr.appendChild(th);
     
     if (!future) {
       lowSet.push(currentLow);
@@ -66,6 +96,18 @@
       midSetFuture.push(currentMid);
       highSetFuture.push(currentHigh);
     }
+
+    let tdLowCell = document.createElement("td")
+    tdLowCell.appendChild(document.createTextNode(currentLow))
+    trLow.appendChild(tdLowCell);
+
+    let tdMidCell = document.createElement("td")
+    tdMidCell.appendChild(document.createTextNode(currentMid))
+    trMid.appendChild(tdMidCell);
+
+    let tdHighCell = document.createElement("td")
+    tdHighCell.appendChild(document.createTextNode(currentHigh))
+    trHigh.appendChild(tdHighCell);
 
     currentLow = currentLow + 50;
     currentMid = currentMid + 65;

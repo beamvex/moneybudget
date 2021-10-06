@@ -99,14 +99,20 @@
 
     let tdLowCell = document.createElement("td")
     tdLowCell.appendChild(document.createTextNode(currentLow))
+    tdLowCell.appendChild(document.createElement('br'))
+    tdLowCell.appendChild(document.createTextNode(2500 - currentLow))
     trLow.appendChild(tdLowCell);
 
     let tdMidCell = document.createElement("td")
     tdMidCell.appendChild(document.createTextNode(currentMid))
+    tdMidCell.appendChild(document.createElement('br'))
+    tdMidCell.appendChild(document.createTextNode(2500 - currentMid))
     trMid.appendChild(tdMidCell);
 
     let tdHighCell = document.createElement("td")
     tdHighCell.appendChild(document.createTextNode(currentHigh))
+    tdHighCell.appendChild(document.createElement('br'))
+    tdHighCell.appendChild(document.createTextNode(2500 - currentHigh))
     trHigh.appendChild(tdHighCell);
 
     currentLow = currentLow + 50;

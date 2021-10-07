@@ -68,10 +68,12 @@
 
   for (var day = startDate; day <= endDate; day.setDate(day.getDate() + 1)) {
 
-    labs.push(day.getDate());
+    labs.push(day.toLocaleDateString('en-GB', {'weekday':'short'}) + ' ' + day.getDate() + '/' + (day.getMonth()+1));
 
     let th = document.createElement("th")
-    th.appendChild(document.createTextNode(day.getDate() + '/' + (day.getMonth()+1)))
+    th.appendChild(document.createTextNode(day.toLocaleDateString('en-GB', {'weekday':'short'})))
+    th.appendChild(document.createElement('br'))
+    th.appendChild(document.createTextNode(day.getDate() + '/' + (day.getMonth()+1)))    
     tr.appendChild(th);
     
     if (!future) {

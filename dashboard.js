@@ -15,10 +15,13 @@
   const urlSearchParams = new URLSearchParams(window.location.search);
   const params = Object.fromEntries(urlSearchParams.entries());
 
+  let remcredit = 0
+
   console.log(params['remaining'])
 
   if (params['remaining'] !== undefined) {
     remaining.value= params['remaining']
+    remcredit = CREDIT_LIMIT - Number(params['remaining'])
   } else {
     remaining.value=""
   }
@@ -50,6 +53,7 @@
   console.log(endDate, endDate.getDate(), endDate.getMonth())
 
   var labs = [];
+  var remSet = [];
 
   var future = false
 
@@ -126,6 +130,8 @@
       highSetFuture.push(currentHigh);
     }
 
+    remSet.push(remcredit)
+
     let tdLowCell = document.createElement("td")
     tdLowCell.appendChild(document.createTextNode(currentLow))
     tdLowCell.appendChild(document.createElement('br'))
@@ -144,7 +150,12 @@
     tdHighCell.appendChild(document.createTextNode(CREDIT_LIMIT - currentHigh))
     trHigh.appendChild(tdHighCell);
 
-    if (shortDow === 'Sat' || shortDow === 'Sun') {
+    if (day.getDate() === now.getDate() && day.getMonth === now.getMonth) {
+      th.style.backgroundColor = 'lightblue'
+      tdLowCell.style.backgroundColor = 'lightblue'
+      tdMidCell.style.backgroundColor = 'lightblue'
+      tdHighCell.style.backgroundColor = 'lightblue'
+    } else if (shortDow === 'Sat' || shortDow === 'Sun') {
       tdLowCell.style.backgroundColor = 'goldenrod'
       tdMidCell.style.backgroundColor = 'wheat'
       tdHighCell.style.backgroundColor = 'goldenrod'
@@ -168,7 +179,8 @@
     type: 'line',
     data: {
       labels: labs,
-      datasets: [{
+      datasets: [        
+        {        
         data: lowSet,
         lineTension: 0,
         backgroundColor: '#007bff',
@@ -221,6 +233,16 @@
         borderWidth: 4,
         pointBackgroundColor: '#ff7b00',
         fill:false
+      }
+      ,
+      {
+        data: remSet,
+        lineTension: 0,
+        backgroundColor: 'lightblue',
+        borderColor: 'lightblue',
+        borderWidth: 4,
+        pointBackgroundColor: 'lightblue',
+        fill:true
       }]
     },
     options: {

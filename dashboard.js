@@ -3,6 +3,26 @@
 (function () {
   'use strict'
 
+  const FIRST_DAY_OF_PERIOD = 27
+  const LAST_DAY_OF_PERIOD = 26
+  const LOW_INC = 50
+  const MID_INC = 65
+  const HIGH_INC = 83
+  const CREDIT_LIMIT=2500
+
+  let remaining = document.getElementById('remaining')
+
+  const urlSearchParams = new URLSearchParams(window.location.search);
+  const params = Object.fromEntries(urlSearchParams.entries());
+
+  console.log(params['remaining'])
+
+  if (params['remaining'] !== undefined) {
+    remaining.value= params['remaining']
+  } else {
+    remaining.value=""
+  }
+
   let tblHead = document.getElementById('valuesTable_head')
   let tblBody = document.getElementById('valuesTable_body')
 
@@ -12,10 +32,10 @@
   let startDate = new Date();
   let endDate = new Date();
 
-  startDate.setDate(27);
-  endDate.setDate(26);
+  startDate.setDate(FIRST_DAY_OF_PERIOD);
+  endDate.setDate(LAST_DAY_OF_PERIOD);
   
-  if (now.getDate() >= 27) {
+  if (now.getDate() >= FIRST_DAY_OF_PERIOD) {
 
     endDate.setMonth(now.getMonth() + 1 )
 
@@ -35,15 +55,15 @@
 
   var lowSet = []
   var lowSetFuture = []
-  var currentLow = 50;
+  var currentLow = LOW_INC;
 
   var midSet = []
   var midSetFuture = []
-  var currentMid = 65;
+  var currentMid = MID_INC;
 
   var highSet = []
   var highSetFuture = []
-  var currentHigh = 83;
+  var currentHigh = HIGH_INC;
 
   var tr = tblHead.getElementsByTagName('tr')[0];
   
@@ -68,10 +88,17 @@
 
   for (var day = startDate; day <= endDate; day.setDate(day.getDate() + 1)) {
 
-    labs.push(day.toLocaleDateString('en-GB', {'weekday':'short'}) + ' ' + day.getDate() + '/' + (day.getMonth()+1));
+    var shortDow = day.toLocaleDateString('en-GB', {'weekday':'short'});
+
+    labs.push(shortDow + ' ' + day.getDate() + '/' + (day.getMonth()+1));
 
     let th = document.createElement("th")
-    th.appendChild(document.createTextNode(day.toLocaleDateString('en-GB', {'weekday':'short'})))
+
+    if (shortDow === 'Sat' || shortDow === 'Sun') {
+      th.style.backgroundColor = 'wheat'
+    }
+
+    th.appendChild(document.createTextNode(shortDow))
     th.appendChild(document.createElement('br'))
     th.appendChild(document.createTextNode(day.getDate() + '/' + (day.getMonth()+1)))    
     tr.appendChild(th);
@@ -102,24 +129,30 @@
     let tdLowCell = document.createElement("td")
     tdLowCell.appendChild(document.createTextNode(currentLow))
     tdLowCell.appendChild(document.createElement('br'))
-    tdLowCell.appendChild(document.createTextNode(2500 - currentLow))
+    tdLowCell.appendChild(document.createTextNode(CREDIT_LIMIT - currentLow))
     trLow.appendChild(tdLowCell);
 
     let tdMidCell = document.createElement("td")
     tdMidCell.appendChild(document.createTextNode(currentMid))
     tdMidCell.appendChild(document.createElement('br'))
-    tdMidCell.appendChild(document.createTextNode(2500 - currentMid))
+    tdMidCell.appendChild(document.createTextNode(CREDIT_LIMIT - currentMid))
     trMid.appendChild(tdMidCell);
 
     let tdHighCell = document.createElement("td")
     tdHighCell.appendChild(document.createTextNode(currentHigh))
     tdHighCell.appendChild(document.createElement('br'))
-    tdHighCell.appendChild(document.createTextNode(2500 - currentHigh))
+    tdHighCell.appendChild(document.createTextNode(CREDIT_LIMIT - currentHigh))
     trHigh.appendChild(tdHighCell);
 
-    currentLow = currentLow + 50;
-    currentMid = currentMid + 65;
-    currentHigh = currentHigh + 83;
+    if (shortDow === 'Sat' || shortDow === 'Sun') {
+      tdLowCell.style.backgroundColor = 'goldenrod'
+      tdMidCell.style.backgroundColor = 'wheat'
+      tdHighCell.style.backgroundColor = 'goldenrod'
+    }
+
+    currentLow = currentLow + LOW_INC;
+    currentMid = currentMid + MID_INC;
+    currentHigh = currentHigh + HIGH_INC;
 
     
 
@@ -138,7 +171,7 @@
       datasets: [{
         data: lowSet,
         lineTension: 0,
-        //backgroundColor: 'transparent',
+        backgroundColor: '#007bff',
         borderColor: '#007bff',
         borderWidth: 4,
         pointBackgroundColor: '#007bff',
@@ -147,7 +180,7 @@
       {
         data: midSet,
         lineTension: 0,
-        //backgroundColor: 'transparent',
+        backgroundColor: '#bbff00',
         borderColor: '#bbff00',
         borderWidth: 4,
         pointBackgroundColor: '#bbff00',
@@ -156,7 +189,7 @@
       {
         data: highSet,
         lineTension: 0,
-        //backgroundColor: 'transparent',
+        backgroundColor: '#ff7b00',
         borderColor: '#ff7b00',
         borderWidth: 4,
         pointBackgroundColor: '#ff7b00',

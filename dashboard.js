@@ -285,3 +285,11 @@
     }
   })
 })()
+
+function loadNewRemainingCredit() {
+
+  let remaining = document.getElementById('remaining')
+
+  window.location = (location.toString().replace(location.search, "?remaining=" + remaining.value));
+  
+}

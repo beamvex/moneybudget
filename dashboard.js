@@ -161,6 +161,27 @@
       tdHighCell.style.backgroundColor = 'goldenrod'
     }
 
+    if (currentLow < remcredit) {
+      tdLowCell.style.color = 'red'
+      tdLowCell.style.fontWeight = "900";
+      tdLowCell.style.backgroundColor = '#ffbbbb'
+
+    }
+
+    if (currentHigh < remcredit) {
+      tdHighCell.style.color = 'red'
+      tdHighCell.style.fontWeight = "900";
+      tdHighCell.style.backgroundColor = '#ffbbbb'
+
+    }
+
+    if (currentMid < remcredit) {
+      tdMidCell.style.color = 'red'
+      tdMidCell.style.fontWeight = "900";
+      tdMidCell.style.backgroundColor = '#ffdddd'
+
+    }
+
     currentLow = currentLow + LOW_INC;
     currentMid = currentMid + MID_INC;
     currentHigh = currentHigh + HIGH_INC;
@@ -242,7 +263,7 @@
         borderColor: 'lightblue',
         borderWidth: 4,
         pointBackgroundColor: 'lightblue',
-        fill:true
+        fill:false
       }]
     },
     options: {

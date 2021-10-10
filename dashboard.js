@@ -1,35 +1,53 @@
+const FIRST_DAY_OF_PERIOD = 27
+const LAST_DAY_OF_PERIOD = 26
+const LOW_INC = 50
+const MID_INC = 65
+const HIGH_INC = 83
+const CREDIT_LIMIT=2500
+
 /* globals Chart:false, feather:false */
+
+class BrowserData {
+
+  constructor() {
+
+    let remaining = document.getElementById('remaining')
+
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    const params = Object.fromEntries(urlSearchParams.entries());
+  
+    this.remcredit = 0
+  
+    if (params['remaining'] !== undefined) {
+      remaining.value= params['remaining']
+      this.remcredit = CREDIT_LIMIT - Number(params['remaining'])
+    } else {
+      remaining.value=""
+    }
+  
+    this.tblHead = document.getElementById('valuesTable_head')
+    this.tblBody = document.getElementById('valuesTable_body')
+  
+  }
+
+  getRemaining() {
+    return this.remcredit;  
+  }
+
+  getTableHead() {
+    return this.tblHead;
+  }
+
+  getTableBody() {
+    return this.tblBody;
+  }
+
+}
 
 (function () {
   'use strict'
 
-  const FIRST_DAY_OF_PERIOD = 27
-  const LAST_DAY_OF_PERIOD = 26
-  const LOW_INC = 50
-  const MID_INC = 65
-  const HIGH_INC = 83
-  const CREDIT_LIMIT=2500
-
-  let remaining = document.getElementById('remaining')
-
-  const urlSearchParams = new URLSearchParams(window.location.search);
-  const params = Object.fromEntries(urlSearchParams.entries());
-
-  let remcredit = 0
-
-  console.log(params['remaining'])
-
-  if (params['remaining'] !== undefined) {
-    remaining.value= params['remaining']
-    remcredit = CREDIT_LIMIT - Number(params['remaining'])
-  } else {
-    remaining.value=""
-  }
-
-  let tblHead = document.getElementById('valuesTable_head')
-  let tblBody = document.getElementById('valuesTable_body')
-
-  console.log(tblHead)
+  var browserData = new BrowserData();
 
   let now = new Date();
   let startDate = new Date();
@@ -48,10 +66,6 @@
     startDate.setMonth(now.getMonth() - 1 )
   }
 
-  console.log(now, now.getDate(), now.getMonth())
-  console.log(startDate, startDate.getDate(), startDate.getMonth())
-  console.log(endDate, endDate.getDate(), endDate.getMonth())
-
   var labs = [];
   var remSet = [];
 
@@ -69,7 +83,7 @@
   var highSetFuture = []
   var currentHigh = HIGH_INC;
 
-  var tr = tblHead.getElementsByTagName('tr')[0];
+  var tr = browserData.getTableHead().getElementsByTagName('tr')[0];
   
   var trLow = document.createElement('tr')
   var tdLow = document.createElement('td')
@@ -86,9 +100,9 @@
   tdHigh.appendChild(document.createTextNode('High'))
   trHigh.appendChild(tdHigh)
 
-  tblBody.appendChild(trLow);
-  tblBody.appendChild(trMid);
-  tblBody.appendChild(trHigh);
+  browserData.getTableBody().appendChild(trLow);
+  browserData.getTableBody().appendChild(trMid);
+  browserData.getTableBody().appendChild(trHigh);
 
   for (var day = startDate; day <= endDate; day.setDate(day.getDate() + 1)) {
 
@@ -130,7 +144,7 @@
       highSetFuture.push(currentHigh);
     }
 
-    remSet.push(remcredit)
+    remSet.push(browserData.getRemaining())
 
     let tdLowCell = document.createElement("td")
     tdLowCell.appendChild(document.createTextNode(currentLow))
@@ -161,21 +175,21 @@
       tdHighCell.style.backgroundColor = 'goldenrod'
     }
 
-    if (currentLow < remcredit) {
+    if (currentLow < browserData.getRemaining()) {
       tdLowCell.style.color = 'red'
       tdLowCell.style.fontWeight = "900";
       tdLowCell.style.backgroundColor = '#ffbbbb'
 
     }
 
-    if (currentHigh < remcredit) {
+    if (currentHigh < browserData.getRemaining()) {
       tdHighCell.style.color = 'red'
       tdHighCell.style.fontWeight = "900";
       tdHighCell.style.backgroundColor = '#ffbbbb'
 
     }
 
-    if (currentMid < remcredit) {
+    if (currentMid < browserData.getRemaining()) {
       tdMidCell.style.color = 'red'
       tdMidCell.style.fontWeight = "900";
       tdMidCell.style.backgroundColor = '#ffdddd'
@@ -185,8 +199,6 @@
     currentLow = currentLow + LOW_INC;
     currentMid = currentMid + MID_INC;
     currentHigh = currentHigh + HIGH_INC;
-
-    
 
   }
 
@@ -290,6 +302,12 @@ function loadNewRemainingCredit() {
 
   let remaining = document.getElementById('remaining')
 
-  window.location = (location.toString().replace(location.search, "?remaining=" + remaining.value));
+  let newLoc = location.toString() + "?remaining=" + remaining.value;
+
+  if (location.search) {
+    newLoc = (location.toString().replace(search, "?remaining=" + remaining.value));
+  }
+
+  window.location = newLoc
   
 }

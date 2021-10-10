@@ -1,5 +1,6 @@
 var browserData = null;
 var dataCalc = null;
+var chartData = null;
 
 /* globals Chart:false, feather:false */
 
@@ -36,6 +37,21 @@ class DataSet {
     this.inc = inc;
     this.current = inc;
 
+  }
+
+  pushDate(day) {
+    this.set.push(this.current)
+    if (day >= data.now) {
+      this.setFuture.push(this.current)
+      if (day.getDate() == data.now.getDate() && day.getMonth() == data.now.getMonth()) {
+        console.log('hitting')
+        this.setHistory.push(this.current)
+      }
+    } else {
+      this.setHistory.push(this.current)
+      this.setFuture.push(null)
+    }
+    this.current = this.current + this.inc
   }
 
 }
@@ -98,8 +114,46 @@ class DataCalc {
 
       data.labels.pushDate(day);
 
+      data.dataSets.forEach(dSet => {
+        dSet.dataSet.pushDate(day);
+      });
+
     }
 
+  }
+
+}
+
+class ChartDataBuilder {
+
+  constructor() {
+    this.chartDataSets = [];
+
+    data.dataSets.forEach(dSet => {
+      this.pushDataSet(dSet, true);
+      this.pushDataSet(dSet, false);
+
+    });
+
+  }
+
+  pushDataSet(dSet, future) {
+
+    var dataSet = dSet.dataSet.setHistory;
+
+    if (future) {
+      dataSet = dSet.dataSet.setFuture;
+    }
+
+    this.chartDataSets.push({
+      data: dataSet,
+      lineTension: 0,
+      backgroundColor: dSet.colors.back,
+      borderColor: dSet.colors.border,
+      borderWidth: 4,
+      pointBackgroundColor: dSet.colors.point,
+      fill: !future
+    });
   }
 
 }
@@ -112,17 +166,32 @@ let data = {
   dataSets: [{
     id: 'LOW',
     name: "Low",
-    dataSet: new DataSet(50)
+    dataSet: new DataSet(50),
+    colors: {
+      back: '#007bff',
+      point: '#007bff',
+      border: '#007bff'
+    }
   },
   {
     id: 'MED',
     name: "Medium",
-    dataSet: new DataSet(65)
+    dataSet: new DataSet(65),
+    colors: {
+      back: '#bbff00',
+      point: '#bbff00',
+      border: '#bbff00'
+    }
   },
   {
     id: 'HIGH',
     name: "High",
-    dataSet: new DataSet(83)
+    dataSet: new DataSet(83),
+    colors: {
+      back: '#ff7b00',
+      point: '#ff7b00',
+      border: '#ff7b00'
+    }
   }],
   remaining: null,
   tblBody: null,
@@ -138,7 +207,9 @@ let data = {
 
   browserData = new BrowserData();
 
-  dataCalc = new DataCalc();
+  dataCalc = new DataCalc(data.remainingCredit);
+
+  chartData = new ChartDataBuilder();
 
   /*
 
@@ -272,7 +343,8 @@ let data = {
     type: 'line',
     data: {
       labels: data.labels.getChartLabels(),
-      datasets: [
+      datasets: chartData.chartDataSets,
+      /*[
         {
           data: [],
           lineTension: 0,
@@ -338,8 +410,8 @@ let data = {
           pointBackgroundColor: 'lightblue',
           fill: false
         }
-      */
-     ]
+      
+     ]*/
     },
     options: {
       scales: {

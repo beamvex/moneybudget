@@ -1,9 +1,5 @@
-const FIRST_DAY_OF_PERIOD = 27
-const LAST_DAY_OF_PERIOD = 26
-const LOW_INC = 50
-const MID_INC = 65
-const HIGH_INC = 83
-const CREDIT_LIMIT=2500
+var browserData = null;
+var dataCalc = null;
 
 /* globals Chart:false, feather:false */
 
@@ -11,80 +7,143 @@ class BrowserData {
 
   constructor() {
 
-    let remaining = document.getElementById('remaining')
+    data.remaining = document.getElementById('remaining')
 
     const urlSearchParams = new URLSearchParams(window.location.search);
     const params = Object.fromEntries(urlSearchParams.entries());
-  
-    this.remcredit = 0
-  
+
     if (params['remaining'] !== undefined) {
-      remaining.value= params['remaining']
-      this.remcredit = CREDIT_LIMIT - Number(params['remaining'])
+      data.remaining.value = params['remaining']
+      data.remainingCredit = data.creditLimit - Number(params['remaining'])
     } else {
-      remaining.value=""
+      data.remaining.value = ""
     }
-  
-    this.tblHead = document.getElementById('valuesTable_head')
-    this.tblBody = document.getElementById('valuesTable_body')
-  
-  }
 
-  getRemaining() {
-    return this.remcredit;  
-  }
+    data.tblHead  = document.getElementById('valuesTable_head')
+    data.tblBody = document.getElementById('valuesTable_body')
 
-  getTableHead() {
-    return this.tblHead;
-  }
-
-  getTableBody() {
-    return this.tblBody;
   }
 
 }
 
+class DataSet {
+
+  constructor(inc) {
+
+    this.set = []
+    this.setFuture = []
+    this.setHistory = []
+    this.inc = inc;
+    this.current = inc;
+
+  }
+
+}
+
+class Labels {
+
+  constructor() {
+    this.chartLabels = []
+    this.tableLabels = []
+  }
+
+  pushDate(day) {
+
+    var shortDow = day.toLocaleDateString('en-GB', { 'weekday': 'short' });
+
+    this.chartLabels.push(shortDow + ' ' + day.getDate() + '/' + (day.getMonth() + 1));
+
+    this.tableLabels.push([shortDow, day.getDate() + '/' + (day.getMonth() + 1)]);
+
+  }
+
+  getChartLabels() {
+    return this.chartLabels;
+  }
+
+  getTableLabels() {
+    return this.tableLabels;
+  }
+
+}
+
+class DataCalc {
+
+  constructor(remcredit) {
+
+    this.calcDates();
+
+    this.loopDates();
+
+  }
+
+  calcDates() {
+    data.startDate.setDate(data.firstDay);
+    data.endDate.setDate(data.lastDay);
+
+    if (data.now.getDate() >= data.firstDay) {
+
+      data.endDate.setMonth(data.now.getMonth() + 1)
+
+    } else {
+
+      data.startDate.setMonth(data.now.getMonth() - 1)
+
+    }
+  }
+
+  loopDates() {
+
+    for (var day = data.startDate; day <= data.endDate; day.setDate(day.getDate() + 1)) {
+
+      data.labels.pushDate(day);
+
+    }
+
+  }
+
+}
+
+let data = {
+  firstDay: 27,
+  lastDay: 26,
+  creditLimit: 2500,
+  remainingCredit: 0,
+  dataSets: [{
+    id: 'LOW',
+    name: "Low",
+    dataSet: new DataSet(50)
+  },
+  {
+    id: 'MED',
+    name: "Medium",
+    dataSet: new DataSet(65)
+  },
+  {
+    id: 'HIGH',
+    name: "High",
+    dataSet: new DataSet(83)
+  }],
+  remaining: null,
+  tblBody: null,
+  tblHead: null,
+  now: new Date(),
+  startDate: new Date(),
+  endDate: new Date(),
+  labels: new Labels()
+};
+
 (function () {
   'use strict'
 
-  var browserData = new BrowserData();
+  browserData = new BrowserData();
 
-  let now = new Date();
-  let startDate = new Date();
-  let endDate = new Date();
+  dataCalc = new DataCalc();
 
-  startDate.setDate(FIRST_DAY_OF_PERIOD);
-  endDate.setDate(LAST_DAY_OF_PERIOD);
-  
-  if (now.getDate() >= FIRST_DAY_OF_PERIOD) {
-
-    endDate.setMonth(now.getMonth() + 1 )
-
-  } else {
-
-
-    startDate.setMonth(now.getMonth() - 1 )
-  }
-
-  var labs = [];
-  var remSet = [];
-
-  var future = false
-
-  var lowSet = []
-  var lowSetFuture = []
-  var currentLow = LOW_INC;
-
-  var midSet = []
-  var midSetFuture = []
-  var currentMid = MID_INC;
-
-  var highSet = []
-  var highSetFuture = []
-  var currentHigh = HIGH_INC;
+  /*
 
   var tr = browserData.getTableHead().getElementsByTagName('tr')[0];
-  
+
   var trLow = document.createElement('tr')
   var tdLow = document.createElement('td')
   tdLow.appendChild(document.createTextNode('Low'))
@@ -104,11 +163,11 @@ class BrowserData {
   browserData.getTableBody().appendChild(trMid);
   browserData.getTableBody().appendChild(trHigh);
 
-  for (var day = startDate; day <= endDate; day.setDate(day.getDate() + 1)) {
+  
 
-    var shortDow = day.toLocaleDateString('en-GB', {'weekday':'short'});
+    
 
-    labs.push(shortDow + ' ' + day.getDate() + '/' + (day.getMonth()+1));
+    
 
     let th = document.createElement("th")
 
@@ -118,9 +177,9 @@ class BrowserData {
 
     th.appendChild(document.createTextNode(shortDow))
     th.appendChild(document.createElement('br'))
-    th.appendChild(document.createTextNode(day.getDate() + '/' + (day.getMonth()+1)))    
+    th.appendChild(document.createTextNode(day.getDate() + '/' + (day.getMonth() + 1)))
     tr.appendChild(th);
-    
+
     if (!future) {
       lowSet.push(currentLow);
       midSet.push(currentMid);
@@ -201,6 +260,7 @@ class BrowserData {
     currentHigh = currentHigh + HIGH_INC;
 
   }
+  */
 
 
   feather.replace({ 'aria-hidden': 'true' })
@@ -211,72 +271,75 @@ class BrowserData {
   var myChart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: labs,
-      datasets: [        
-        {        
-        data: lowSet,
-        lineTension: 0,
-        backgroundColor: '#007bff',
-        borderColor: '#007bff',
-        borderWidth: 4,
-        pointBackgroundColor: '#007bff',
-        fill:true
-      },
-      {
-        data: midSet,
-        lineTension: 0,
-        backgroundColor: '#bbff00',
-        borderColor: '#bbff00',
-        borderWidth: 4,
-        pointBackgroundColor: '#bbff00',
-        fill:true
-      },
-      {
-        data: highSet,
-        lineTension: 0,
-        backgroundColor: '#ff7b00',
-        borderColor: '#ff7b00',
-        borderWidth: 4,
-        pointBackgroundColor: '#ff7b00',
-        fill:true
-      },
-      {
-        data: lowSetFuture,
-        lineTension: 0,
-        //backgroundColor: 'transparent',
-        borderColor: '#007bff',
-        borderWidth: 4,
-        pointBackgroundColor: '#007bff',
-        fill:false
-      },
-      {
-        data: midSetFuture,
-        lineTension: 0,
-        //backgroundColor: 'transparent',
-        borderColor: '#bbff00',
-        borderWidth: 4,
-        pointBackgroundColor: '#bbff00',
-        fill:false
-      },
-      {
-        data: highSetFuture,
-        lineTension: 0,
-        //backgroundColor: 'transparent',
-        borderColor: '#ff7b00',
-        borderWidth: 4,
-        pointBackgroundColor: '#ff7b00',
-        fill:false
-      }
-      ,
-      {
-        data: remSet,
-        lineTension: 0,
-        backgroundColor: 'lightblue',
-        borderColor: 'lightblue',
-        borderWidth: 4,
-        pointBackgroundColor: 'lightblue',
-        fill:false
-      }]
+      labels: data.labels.getChartLabels(),
+      datasets: [
+        {
+          data: [],
+          lineTension: 0,
+          backgroundColor: '#007bff',
+          borderColor: '#007bff',
+          borderWidth: 4,
+          pointBackgroundColor: '#007bff',
+          fill: true
+        }
+        /*,
+        {
+          data: midSet,
+          lineTension: 0,
+          backgroundColor: '#bbff00',
+          borderColor: '#bbff00',
+          borderWidth: 4,
+          pointBackgroundColor: '#bbff00',
+          fill: true
+        },
+        {
+          data: highSet,
+          lineTension: 0,
+          backgroundColor: '#ff7b00',
+          borderColor: '#ff7b00',
+          borderWidth: 4,
+          pointBackgroundColor: '#ff7b00',
+          fill: true
+        },
+        {
+          data: lowSetFuture,
+          lineTension: 0,
+          //backgroundColor: 'transparent',
+          borderColor: '#007bff',
+          borderWidth: 4,
+          pointBackgroundColor: '#007bff',
+          fill: false
+        },
+        {
+          data: midSetFuture,
+          lineTension: 0,
+          //backgroundColor: 'transparent',
+          borderColor: '#bbff00',
+          borderWidth: 4,
+          pointBackgroundColor: '#bbff00',
+          fill: false
+        },
+        {
+          data: highSetFuture,
+          lineTension: 0,
+          //backgroundColor: 'transparent',
+          borderColor: '#ff7b00',
+          borderWidth: 4,
+          pointBackgroundColor: '#ff7b00',
+          fill: false
+        }
+        ,
+        {
+          data: remSet,
+          lineTension: 0,
+          backgroundColor: 'lightblue',
+          borderColor: 'lightblue',
+          borderWidth: 4,
+          pointBackgroundColor: 'lightblue',
+          fill: false
+        }
+      */
+     ]
     },
     options: {
       scales: {
@@ -291,7 +354,7 @@ class BrowserData {
       },
       plugins: {
         filler: {
-            propagate: false
+          propagate: false
         }
       }
     }
@@ -309,5 +372,5 @@ function loadNewRemainingCredit() {
   }
 
   window.location = newLoc
-  
+
 }

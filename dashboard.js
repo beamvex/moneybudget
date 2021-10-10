@@ -1,6 +1,7 @@
 var browserData = null;
 var dataCalc = null;
 var chartData = null;
+var tableRender = null;
 
 /* globals Chart:false, feather:false */
 
@@ -40,7 +41,11 @@ class DataSet {
   }
 
   pushDate(day) {
-    this.set.push(this.current)
+    this.set.push({
+      amount: this.current, 
+      available: data.creditLimit - this.current,
+      over: this.current - data.remainingCredit 
+    })
     if (day >= data.now) {
       this.setFuture.push(this.current)
       if (day.getDate() == data.now.getDate() && day.getMonth() == data.now.getMonth()) {
@@ -69,7 +74,11 @@ class Labels {
 
     this.chartLabels.push(shortDow + ' ' + day.getDate() + '/' + (day.getMonth() + 1));
 
-    this.tableLabels.push([shortDow, day.getDate() + '/' + (day.getMonth() + 1)]);
+    this.tableLabels.push({
+      text: [shortDow, day.getDate() + '/' + (day.getMonth() + 1)],
+      weekend: (shortDow == 'Sat' || shortDow == 'Sun'),
+      today: (day.getDate() == data.now.getDate() && day.getMonth() == data.now.getMonth())
+    });
 
   }
 
@@ -164,6 +173,85 @@ class ChartDataBuilder {
 
 }
 
+class TableRender {
+
+  constructor() {
+    let headerRow = data.tblHead.getElementsByTagName('tr')[0];
+
+    data.dataSets.forEach(dSet => {      
+      
+      if (dSet.tabelate) {
+        var tr = document.createElement('tr')
+        var td = document.createElement('th')
+        td.appendChild(document.createTextNode(dSet.name))
+        tr.appendChild(td)
+
+        data.tblBody.appendChild(tr);
+        dSet.dataTR = tr;
+      }
+
+    })
+
+    var idx = 0;
+
+    data.labels.tableLabels.forEach(tblLabel => {
+
+      let th = document.createElement("th")
+
+      if (tblLabel.weekend) {
+        th.style.backgroundColor = 'wheat'
+      }
+      if (tblLabel.today) {
+        th.style.backgroundColor = 'lightblue'
+      }
+      var first = true;
+      tblLabel.text.forEach(text => {
+        if (first) {
+          first = false;
+        } else {
+          th.appendChild(document.createElement('br'))  
+        }
+        th.appendChild(document.createTextNode(text))
+      })
+
+      headerRow.appendChild(th);
+      
+      data.dataSets.forEach(dSet => {      
+      
+        if (dSet.tabelate) {
+          var tr = dSet.dataTR;
+          var td = document.createElement('td')
+          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].amount))
+          td.appendChild(document.createElement('br'))
+          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].available))
+          td.appendChild(document.createElement('br'))
+          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].over))
+          tr.appendChild(td)
+
+          if (tblLabel.weekend) {
+            td.style.backgroundColor = 'wheat'
+          }
+          if (tblLabel.today) {
+            td.style.backgroundColor = 'lightblue'
+          }
+          if (dSet.dataSet.set[idx].over < 0) {
+            td.style.backgroundColor = 'pink'
+            td.style.color = 'red'
+            td.style.fontWeight = 'bold'
+          }
+  
+        }
+  
+      })
+
+      idx++;
+
+    });
+
+  }
+
+}
+
 let data = {
   firstDay: 27,
   lastDay: 26,
@@ -174,6 +262,7 @@ let data = {
     name: "Low",
     dataSet: new DataSet(50, 0),
     remainingSet: false,
+    tabelate: true,
     colors: {
       back: '#007bff',
       point: '#007bff',
@@ -185,6 +274,7 @@ let data = {
     name: "Medium",
     dataSet: new DataSet(65, 0),
     remainingSet: false,
+    tabelate: true,
     colors: {
       back: '#bbff00',
       point: '#bbff00',
@@ -195,6 +285,7 @@ let data = {
     id: 'HIGH',
     name: "High",
     dataSet: new DataSet(83, 0),
+    tabelate: true,
     remainingSet: false,
     colors: {
       back: '#ff7b00',
@@ -232,128 +323,7 @@ let data = {
 
   chartData = new ChartDataBuilder();
 
-  /*
-
-  var tr = browserData.getTableHead().getElementsByTagName('tr')[0];
-
-  var trLow = document.createElement('tr')
-  var tdLow = document.createElement('td')
-  tdLow.appendChild(document.createTextNode('Low'))
-  trLow.appendChild(tdLow)
-
-  var trMid = document.createElement('tr')
-  var tdMid = document.createElement('td')
-  tdMid.appendChild(document.createTextNode('Mid'))
-  trMid.appendChild(tdMid)
-
-  var trHigh = document.createElement('tr')
-  var tdHigh = document.createElement('td')
-  tdHigh.appendChild(document.createTextNode('High'))
-  trHigh.appendChild(tdHigh)
-
-  browserData.getTableBody().appendChild(trLow);
-  browserData.getTableBody().appendChild(trMid);
-  browserData.getTableBody().appendChild(trHigh);
-
-  
-
-    
-
-    
-
-    let th = document.createElement("th")
-
-    if (shortDow === 'Sat' || shortDow === 'Sun') {
-      th.style.backgroundColor = 'wheat'
-    }
-
-    th.appendChild(document.createTextNode(shortDow))
-    th.appendChild(document.createElement('br'))
-    th.appendChild(document.createTextNode(day.getDate() + '/' + (day.getMonth() + 1)))
-    tr.appendChild(th);
-
-    if (!future) {
-      lowSet.push(currentLow);
-      midSet.push(currentMid);
-      highSet.push(currentHigh);
-      if (day.getDate() === now.getDate() && day.getMonth === now.getMonth) {
-        future = true;
-        lowSetFuture.push(currentLow);
-        midSetFuture.push(currentMid);
-        highSetFuture.push(currentHigh);
-      } else {
-        lowSetFuture.push(null);
-        midSetFuture.push(null);
-        highSetFuture.push(null);
-      }
-    } else {
-      lowSet.push(null);
-      midSet.push(null);
-      highSet.push(null);
-      lowSetFuture.push(currentLow);
-      midSetFuture.push(currentMid);
-      highSetFuture.push(currentHigh);
-    }
-
-    remSet.push(browserData.getRemaining())
-
-    let tdLowCell = document.createElement("td")
-    tdLowCell.appendChild(document.createTextNode(currentLow))
-    tdLowCell.appendChild(document.createElement('br'))
-    tdLowCell.appendChild(document.createTextNode(CREDIT_LIMIT - currentLow))
-    trLow.appendChild(tdLowCell);
-
-    let tdMidCell = document.createElement("td")
-    tdMidCell.appendChild(document.createTextNode(currentMid))
-    tdMidCell.appendChild(document.createElement('br'))
-    tdMidCell.appendChild(document.createTextNode(CREDIT_LIMIT - currentMid))
-    trMid.appendChild(tdMidCell);
-
-    let tdHighCell = document.createElement("td")
-    tdHighCell.appendChild(document.createTextNode(currentHigh))
-    tdHighCell.appendChild(document.createElement('br'))
-    tdHighCell.appendChild(document.createTextNode(CREDIT_LIMIT - currentHigh))
-    trHigh.appendChild(tdHighCell);
-
-    if (day.getDate() === now.getDate() && day.getMonth === now.getMonth) {
-      th.style.backgroundColor = 'lightblue'
-      tdLowCell.style.backgroundColor = 'lightblue'
-      tdMidCell.style.backgroundColor = 'lightblue'
-      tdHighCell.style.backgroundColor = 'lightblue'
-    } else if (shortDow === 'Sat' || shortDow === 'Sun') {
-      tdLowCell.style.backgroundColor = 'goldenrod'
-      tdMidCell.style.backgroundColor = 'wheat'
-      tdHighCell.style.backgroundColor = 'goldenrod'
-    }
-
-    if (currentLow < browserData.getRemaining()) {
-      tdLowCell.style.color = 'red'
-      tdLowCell.style.fontWeight = "900";
-      tdLowCell.style.backgroundColor = '#ffbbbb'
-
-    }
-
-    if (currentHigh < browserData.getRemaining()) {
-      tdHighCell.style.color = 'red'
-      tdHighCell.style.fontWeight = "900";
-      tdHighCell.style.backgroundColor = '#ffbbbb'
-
-    }
-
-    if (currentMid < browserData.getRemaining()) {
-      tdMidCell.style.color = 'red'
-      tdMidCell.style.fontWeight = "900";
-      tdMidCell.style.backgroundColor = '#ffdddd'
-
-    }
-
-    currentLow = currentLow + LOW_INC;
-    currentMid = currentMid + MID_INC;
-    currentHigh = currentHigh + HIGH_INC;
-
-  }
-  */
-
+  tableRender = new TableRender();
 
   feather.replace({ 'aria-hidden': 'true' })
 
@@ -365,74 +335,6 @@ let data = {
     data: {
       labels: data.labels.getChartLabels(),
       datasets: chartData.chartDataSets,
-      /*[
-        {
-          data: [],
-          lineTension: 0,
-          backgroundColor: '#007bff',
-          borderColor: '#007bff',
-          borderWidth: 4,
-          pointBackgroundColor: '#007bff',
-          fill: true
-        }
-        /*,
-        {
-          data: midSet,
-          lineTension: 0,
-          backgroundColor: '#bbff00',
-          borderColor: '#bbff00',
-          borderWidth: 4,
-          pointBackgroundColor: '#bbff00',
-          fill: true
-        },
-        {
-          data: highSet,
-          lineTension: 0,
-          backgroundColor: '#ff7b00',
-          borderColor: '#ff7b00',
-          borderWidth: 4,
-          pointBackgroundColor: '#ff7b00',
-          fill: true
-        },
-        {
-          data: lowSetFuture,
-          lineTension: 0,
-          //backgroundColor: 'transparent',
-          borderColor: '#007bff',
-          borderWidth: 4,
-          pointBackgroundColor: '#007bff',
-          fill: false
-        },
-        {
-          data: midSetFuture,
-          lineTension: 0,
-          //backgroundColor: 'transparent',
-          borderColor: '#bbff00',
-          borderWidth: 4,
-          pointBackgroundColor: '#bbff00',
-          fill: false
-        },
-        {
-          data: highSetFuture,
-          lineTension: 0,
-          //backgroundColor: 'transparent',
-          borderColor: '#ff7b00',
-          borderWidth: 4,
-          pointBackgroundColor: '#ff7b00',
-          fill: false
-        }
-        ,
-        {
-          data: remSet,
-          lineTension: 0,
-          backgroundColor: 'lightblue',
-          borderColor: 'lightblue',
-          borderWidth: 4,
-          pointBackgroundColor: 'lightblue',
-          fill: false
-        }
-      
-     ]*/
     },
     options: {
       scales: {

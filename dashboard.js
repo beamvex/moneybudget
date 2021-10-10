@@ -2,6 +2,7 @@ var browserData = null;
 var dataCalc = null;
 var chartData = null;
 var tableRender = null;
+var sideBarRender = null;
 
 /* globals Chart:false, feather:false */
 
@@ -23,6 +24,7 @@ class BrowserData {
 
     data.tblHead = document.getElementById('valuesTable_head')
     data.tblBody = document.getElementById('valuesTable_body')
+    data.sideitems = document.getElementById('sideitems')
 
   }
 
@@ -252,6 +254,29 @@ class TableRender {
 
 }
 
+class SideBarRender {
+
+  constructor() {
+
+    this.addItem('Credit Limit: ' + data.creditLimit);
+
+  }
+
+  addItem(text) {
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    var span = document.createElement('span');
+    span.dataset.feather = 'dollar-sign'
+    a.append(span)
+    a.appendChild(document.createTextNode(text));
+    li.appendChild(a)
+    li.className = "nav-item"
+    a.className = "nav-link"
+    data.sideitems.appendChild(li)
+  }
+
+}
+
 let data = {
   firstDay: 27,
   lastDay: 26,
@@ -324,6 +349,8 @@ let data = {
   chartData = new ChartDataBuilder();
 
   tableRender = new TableRender();
+
+  sideBarRender = new SideBarRender();
 
   feather.replace({ 'aria-hidden': 'true' })
 

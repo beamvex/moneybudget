@@ -20,7 +20,7 @@ class BrowserData {
       data.remaining.value = ""
     }
 
-    data.tblHead  = document.getElementById('valuesTable_head')
+    data.tblHead = document.getElementById('valuesTable_head')
     data.tblBody = document.getElementById('valuesTable_body')
 
   }
@@ -29,13 +29,13 @@ class BrowserData {
 
 class DataSet {
 
-  constructor(inc) {
+  constructor(inc, start) {
 
     this.set = []
     this.setFuture = []
     this.setHistory = []
     this.inc = inc;
-    this.current = inc;
+    this.current = start + inc;
 
   }
 
@@ -88,6 +88,12 @@ class DataCalc {
   constructor(remcredit) {
 
     this.calcDates();
+
+    data.dataSets.forEach(dSet => {
+      if (dSet.remainingSet) {
+        dSet.dataSet = new DataSet(0, data.remainingCredit);
+      }
+    });
 
     this.loopDates();
 
@@ -166,7 +172,8 @@ let data = {
   dataSets: [{
     id: 'LOW',
     name: "Low",
-    dataSet: new DataSet(50),
+    dataSet: new DataSet(50, 0),
+    remainingSet: false,
     colors: {
       back: '#007bff',
       point: '#007bff',
@@ -176,7 +183,8 @@ let data = {
   {
     id: 'MED',
     name: "Medium",
-    dataSet: new DataSet(65),
+    dataSet: new DataSet(65, 0),
+    remainingSet: false,
     colors: {
       back: '#bbff00',
       point: '#bbff00',
@@ -186,11 +194,24 @@ let data = {
   {
     id: 'HIGH',
     name: "High",
-    dataSet: new DataSet(83),
+    dataSet: new DataSet(83, 0),
+    remainingSet: false,
     colors: {
       back: '#ff7b00',
       point: '#ff7b00',
       border: '#ff7b00'
+    }
+  },
+  {
+    id: 'REMAINING',
+    name: "Remaining",
+    tabelate: false,
+    remainingSet: true,
+    dataSet: null,
+    colors: {
+      back: 'lightblue',
+      point: 'lightblue',
+      border: 'lightblue'
     }
   }],
   remaining: null,

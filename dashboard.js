@@ -11,6 +11,11 @@ class BrowserData {
   constructor() {
 
     data.remaining = document.getElementById('remaining')
+    data.remaining.addEventListener('keydown', e => {
+      if (e.key == 'Enter') {
+        loadNewRemainingCredit();
+      }
+    })
 
     const urlSearchParams = new URLSearchParams(window.location.search);
     const params = Object.fromEntries(urlSearchParams.entries());
@@ -284,7 +289,11 @@ class SideBarRender {
         }
         this.addItem('Remaining ' + dSet.name + ' : ' + (dSet.dataSet.set[data.currentDayNum-1].over), 'dollar-sign', color);
         if (isOver) {          
-          this.addItem('Back to green ' + dSet.name + ' : ' + (data.labels.chartLabels[dSet.dataSet.greenDay-1]), 'dollar-sign', 'green');
+          if (dSet.dataSet.greenDay) {
+            this.addItem('Back to green ' + dSet.name + ' : ' + (data.labels.chartLabels[dSet.dataSet.greenDay-1]), 'dollar-sign', 'green');
+          } else {
+            this.addItem('Blown Budget ' + dSet.name, 'dollar-sign', 'red');
+          }
         }
       }
     })
@@ -428,3 +437,5 @@ function loadNewRemainingCredit() {
   window.location = newLoc
 
 }
+
+

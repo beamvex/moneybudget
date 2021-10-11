@@ -39,15 +39,19 @@ class DataSet {
     this.setHistory = []
     this.inc = inc;
     this.current = start + inc;
-
+    this.greenDay =  null;
+    
   }
 
   pushDate(day) {
-    this.set.push({
+    var setData = {
       amount: this.current, 
       available: data.creditLimit - this.current,
-      over: this.current - data.remainingCredit 
-    })
+      over: this.current - data.remainingCredit,
+      isOver: (this.current - data.remainingCredit) < 0
+
+    };
+    this.set.push(setData)
     if (day >= data.now) {
       this.setFuture.push(this.current)
       if (day.getDate() == data.now.getDate() && day.getMonth() == data.now.getMonth()) {
@@ -59,6 +63,9 @@ class DataSet {
       this.setFuture.push(null)
     }
     this.current = this.current + this.inc
+    if (!setData.isOver && !this.greenDay) {
+      this.greenDay = this.set.length;
+    }
   }
 
 }
@@ -263,18 +270,33 @@ class SideBarRender {
 
   constructor() {
 
-
-
     this.addItem('Day: ' + data.currentDayNum + '/' + data.labels.tableLabels.length, 'clock');
     this.addItem('Credit Limit: ' + data.creditLimit, 'dollar-sign');
     this.addItem('Current Balance: ' + data.remainingCredit, 'dollar-sign');
     this.addItem('Remaining: ' + (data.creditLimit - data.remainingCredit), 'dollar-sign');
 
+    data.dataSets.forEach(dSet => {      
+      if (dSet.tabelate) {
+        var isOver = dSet.dataSet.set[data.currentDayNum-1].isOver
+        var color = 'green';
+        if (isOver) {
+          color='red'
+        }
+        this.addItem('Remaining ' + dSet.name + ' : ' + (dSet.dataSet.set[data.currentDayNum-1].over), 'dollar-sign', color);
+        if (isOver) {          
+          this.addItem('Back to green ' + dSet.name + ' : ' + (data.labels.chartLabels[dSet.dataSet.greenDay-1]), 'dollar-sign', 'green');
+        }
+      }
+    })
+
   }
 
-  addItem(text, feather) {
+  addItem(text, feather, color='black') {
     var li = document.createElement('li');
     var a = document.createElement('a');
+
+    a.style.color = color
+
     var span = document.createElement('span');
     span.dataset.feather = feather
     a.append(span)
@@ -400,7 +422,7 @@ function loadNewRemainingCredit() {
   let newLoc = location.toString() + "?remaining=" + remaining.value;
 
   if (location.search) {
-    newLoc = (location.toString().replace(search, "?remaining=" + remaining.value));
+    newLoc = (location.toString().replace(location.search, "?remaining=" + remaining.value));
   }
 
   window.location = newLoc

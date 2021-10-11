@@ -73,14 +73,19 @@ class Labels {
   pushDate(day) {
 
     var shortDow = day.toLocaleDateString('en-GB', { 'weekday': 'short' });
+    var today = (day.getDate() == data.now.getDate() && day.getMonth() == data.now.getMonth());
 
     this.chartLabels.push(shortDow + ' ' + day.getDate() + '/' + (day.getMonth() + 1));
 
     this.tableLabels.push({
       text: [shortDow, day.getDate() + '/' + (day.getMonth() + 1)],
       weekend: (shortDow == 'Sat' || shortDow == 'Sun'),
-      today: (day.getDate() == data.now.getDate() && day.getMonth() == data.now.getMonth())
+      today: today
     });
+
+    if (today) {
+      data.currentDayNum = this.tableLabels.length;
+    }
 
   }
 
@@ -258,15 +263,20 @@ class SideBarRender {
 
   constructor() {
 
-    this.addItem('Credit Limit: ' + data.creditLimit);
+
+
+    this.addItem('Day: ' + data.currentDayNum + '/' + data.labels.tableLabels.length, 'clock');
+    this.addItem('Credit Limit: ' + data.creditLimit, 'dollar-sign');
+    this.addItem('Current Balance: ' + data.remainingCredit, 'dollar-sign');
+    this.addItem('Remaining: ' + (data.creditLimit - data.remainingCredit), 'dollar-sign');
 
   }
 
-  addItem(text) {
+  addItem(text, feather) {
     var li = document.createElement('li');
     var a = document.createElement('a');
     var span = document.createElement('span');
-    span.dataset.feather = 'dollar-sign'
+    span.dataset.feather = feather
     a.append(span)
     a.appendChild(document.createTextNode(text));
     li.appendChild(a)

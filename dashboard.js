@@ -37,15 +37,22 @@ class BrowserData {
 
 class DataSet {
 
-  constructor(inc, start) {
+  constructor(target, start) {
 
     this.set = []
     this.setFuture = []
     this.setHistory = []
-    this.inc = inc;
-    this.current = start + inc;
+    this.target = target;
+    this.current = start;
     this.greenDay =  null;
+    this.inc = 0;
     
+  }
+
+  setTotalDays(dayCount) {
+    this.inc = Math.floor(this.target / dayCount);
+    this.current = this.current + this.inc
+    //console.log(dayCount, this)
   }
 
   pushDate(day) {
@@ -117,12 +124,6 @@ class DataCalc {
 
     this.calcDates();
 
-    data.dataSets.forEach(dSet => {
-      if (dSet.remainingSet) {
-        dSet.dataSet = new DataSet(0, data.remainingCredit);
-      }
-    });
-
     this.loopDates();
 
   }
@@ -144,10 +145,22 @@ class DataCalc {
 
   loopDates() {
 
-    for (var day = data.startDate; day <= data.endDate; day.setDate(day.getDate() + 1)) {
+    for (var day = new Date(data.startDate.getTime()); day <= data.endDate; day.setDate(day.getDate() + 1)) {
 
       data.labels.pushDate(day);
+    }
 
+    data.dayCount = data.labels.tableLabels.length;
+
+    data.dataSets.forEach(dSet => {
+      if (dSet.remainingSet) {
+        dSet.dataSet = new DataSet(0, data.remainingCredit);
+      } else {
+        dSet.dataSet.setTotalDays(data.dayCount)
+      }
+    });
+
+    for (var day = new Date(data.startDate.getTime()); day <= data.endDate; day.setDate(day.getDate() + 1)) {
       data.dataSets.forEach(dSet => {
         dSet.dataSet.pushDate(day);
       });
@@ -275,7 +288,7 @@ class SideBarRender {
 
   constructor() {
 
-    this.addItem('Day: ' + data.currentDayNum + '/' + data.labels.tableLabels.length, 'clock');
+    this.addItem('Day: ' + data.currentDayNum + '/' + data.dayCount, 'clock');
     this.addItem('Credit Limit: ' + data.creditLimit, 'dollar-sign');
     this.addItem('Current Balance: ' + data.remainingCredit, 'dollar-sign');
     this.addItem('Remaining: ' + (data.creditLimit - data.remainingCredit), 'dollar-sign');
@@ -326,7 +339,7 @@ let data = {
   dataSets: [{
     id: 'LOW',
     name: "Low",
-    dataSet: new DataSet(50, 0),
+    dataSet: new DataSet(1500, 0),
     remainingSet: false,
     tabelate: true,
     colors: {
@@ -338,7 +351,7 @@ let data = {
   {
     id: 'MED',
     name: "Medium",
-    dataSet: new DataSet(65, 0),
+    dataSet: new DataSet(2000, 0),
     remainingSet: false,
     tabelate: true,
     colors: {
@@ -350,7 +363,7 @@ let data = {
   {
     id: 'HIGH',
     name: "High",
-    dataSet: new DataSet(83, 0),
+    dataSet: new DataSet(2500, 0),
     tabelate: true,
     remainingSet: false,
     colors: {

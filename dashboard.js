@@ -73,7 +73,13 @@ class DataSet {
       if (data.remainingCredit >= this.target) {
         this.futureInc = 0  
       } else {
-        this.futureInc = Number(((this.target - data.remainingCredit) / (data.dayCount - data.currentDayNum + 1)).toFixed(2));        
+        this.futureInc = Number(((this.target - data.remainingCredit) / (data.dayCount - (data.currentDayNum -1))).toFixed(2));        
+        console.log(this.target, data.remainingCredit, data.dayCount, data.currentDayNum -1)
+        console.log((this.target - data.remainingCredit), (data.dayCount -  (data.currentDayNum -1)))
+        console.log('future inc', this.futureInc, 'target int', targetInc)
+        if (this.futureInc > targetInc) {
+          this.futureInc = targetInc
+        }
       }
     } else {
       this.inc = targetInc;
@@ -183,6 +189,7 @@ class DataCalc {
     data.dayCount = data.labels.tableLabels.length;
 
     data.dataSets.forEach(dSet => {
+      console.log('calibrate', dSet.name)
       if (dSet.remainingSet) {
         dSet.dataSet = new DataSet(0, data.remainingCredit);
         dSet.dataSet.calibrate(true)

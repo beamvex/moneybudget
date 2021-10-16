@@ -13,7 +13,7 @@ class BrowserData {
     data.remaining = document.getElementById('remaining')
     data.remaining.addEventListener('keydown', e => {
       if (e.key == 'Enter') {
-        loadNewRemainingCredit();
+        loadNewaccountBalance();
       }
     })
 
@@ -22,7 +22,7 @@ class BrowserData {
 
     if (params['remaining'] !== undefined) {
       data.remaining.value = params['remaining']
-      data.remainingCredit = data.creditLimit - Number(params['remaining'])
+      data.accountBalance = data.creditLimit - Number(params['remaining'])
       data.balanceSet = true
     } else {
       data.remaining.value = ""
@@ -58,27 +58,35 @@ class DataSet {
     this.actual = actual;
 
     if (actual) {
-      this.target = Number(((this.current / data.currentDayNum) * data.dayCount).toFixed(2) );
+      this.target = ((this.current / (data.currentDayNum)) * data.dayCount);
       this.current = 0;
     }
 
-    let targetInc = Number((this.target / data.dayCount).toFixed(2));
+    let targetInc = (this.target / data.dayCount);
+    console.log('target', this.target)
+    console.log('target inc', targetInc)
 
+    this.inc = targetInc;
+    this.futureInc = targetInc;
+    this.current = this.current + targetInc;
+
+    /*
     if (data.balanceSet) {
       
-      this.inc = Number((data.remainingCredit / data.currentDayNum).toFixed(2));
+      //this.inc = (data.accountBalance / data.currentDayNum);
 
-      if (targetInc > this.inc) {
-        this.inc = targetInc;
-      }
+      //if (targetInc > this.inc) {
+        
+      //}
 
       this.current = this.current + this.inc
-      if (data.remainingCredit >= this.target) {
+      if (data.accountBalance >= this.target) {
         this.futureInc = 0  
+          
       } else {
-        this.futureInc = Number(((this.target - data.remainingCredit) / (data.dayCount - (data.currentDayNum -1))).toFixed(2));        
-        console.log(this.target, data.remainingCredit, data.dayCount, data.currentDayNum -1)
-        console.log((this.target - data.remainingCredit), (data.dayCount -  (data.currentDayNum -1)))
+        this.futureInc = (this.target - data.accountBalance) / (data.dayCount - (data.currentDayNum -1));        
+        console.log(this.target, data.accountBalance, data.dayCount, data.currentDayNum -1)
+        console.log((this.target - data.accountBalance), (data.dayCount -  (data.currentDayNum -1)))
         console.log('future inc', this.futureInc, 'target int', targetInc)
         if (this.futureInc > targetInc) {
           this.futureInc = targetInc
@@ -86,15 +94,16 @@ class DataSet {
       }
     } else {
       this.inc = targetInc;
-      this.current = this.current + this.inc
+      
       this.futureInc = this.inc
     }
+    */
     
   }
 
   pushDate(day) {
 
-    if (this.actual && (day < data.now)) {
+    if (this.actual && (day <= data.now)) {
       
       data.spentSoFar = this.current;
       console.log('spent so far', data.spentSoFar)
@@ -201,7 +210,7 @@ class DataCalc {
     data.dataSets.forEach(dSet => {
       console.log('calibrate', dSet.name)
       if (dSet.remainingSet) {
-        dSet.dataSet = new DataSet(0, data.remainingCredit);
+        dSet.dataSet = new DataSet(0, data.accountBalance);
         dSet.dataSet.calibrate(true)
       } else {
         dSet.dataSet.calibrate(false)
@@ -344,8 +353,8 @@ class SideBarRender {
 
     this.addItem('Day: ' + data.currentDayNum + '/' + data.dayCount, 'clock');
     this.addItem('Credit Limit: ' + data.creditLimit, 'dollar-sign');
-    this.addItem('Current Balance: ' + data.remainingCredit, 'dollar-sign');
-    this.addItem('Remaining: ' + (data.creditLimit - data.remainingCredit), 'dollar-sign');
+    this.addItem('Current Balance: ' + data.accountBalance, 'dollar-sign');
+    this.addItem('Remaining: ' + (data.creditLimit - data.accountBalance), 'dollar-sign');
 
     data.dataSets.forEach(dSet => {      
       if (dSet.tabelate) {
@@ -389,7 +398,7 @@ let data = {
   firstDay: 27,
   lastDay: 26,
   creditLimit: 2500,
-  remainingCredit: 0,
+  accountBalance: 0,
   dataSets: [
     {
       id: 'REMAINING',
@@ -456,7 +465,7 @@ let data = {
 
   browserData = new BrowserData();
 
-  dataCalc = new DataCalc(data.remainingCredit);
+  dataCalc = new DataCalc(data.accountBalance);
 
   chartData = new ChartDataBuilder();
 
@@ -495,7 +504,7 @@ let data = {
   })
 })()
 
-function loadNewRemainingCredit() {
+function loadNewaccountBalance() {
 
   let remaining = document.getElementById('remaining')
 

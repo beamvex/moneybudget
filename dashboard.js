@@ -49,10 +49,13 @@ class DataSet {
     this.greenDay =  null;
     this.inc = 0;
     this.futureInc = 0;
+    this.actual = false;
     
   }
 
   calibrate(actual) {
+
+    this.actual = actual;
 
     if (actual) {
       this.target = Number(((this.current / data.currentDayNum) * data.dayCount).toFixed(2) );
@@ -90,11 +93,18 @@ class DataSet {
   }
 
   pushDate(day) {
+
+    if (this.actual && (day < data.now)) {
+      
+      data.spentSoFar = this.current;
+      console.log('spent so far', data.spentSoFar)
+    }
+
     var setData = {
       amount: this.current, 
       available: data.creditLimit - this.current,
-      over: this.current - data.remainingCredit,
-      isOver: (this.current - data.remainingCredit) < 0
+      over: this.current - data.spentSoFar,
+      isOver: (this.current - data.spentSoFar) < 0
 
     };
     this.set.push(setData)
@@ -200,9 +210,15 @@ class DataCalc {
 
     for (var day = new Date(data.startDate.getTime()); day <= data.endDate; day.setDate(day.getDate() + 1)) {
       data.dataSets.forEach(dSet => {
-        dSet.dataSet.pushDate(day);
+        if (dSet.remainingSet) {
+          dSet.dataSet.pushDate(day);
+        }
       });
-
+      data.dataSets.forEach(dSet => {
+        if (!dSet.remainingSet) {
+          dSet.dataSet.pushDate(day);
+        }
+      });
     }
 
   }

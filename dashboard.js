@@ -23,8 +23,10 @@ class BrowserData {
     if (params['remaining'] !== undefined) {
       data.remaining.value = params['remaining']
       data.remainingCredit = data.creditLimit - Number(params['remaining'])
+      data.balanceSet = true
     } else {
       data.remaining.value = ""
+      data.balanceSet = false
     }
 
     data.tblHead = document.getElementById('valuesTable_head')
@@ -46,13 +48,39 @@ class DataSet {
     this.current = start;
     this.greenDay =  null;
     this.inc = 0;
+    this.futureInc = 0;
     
   }
 
-  setTotalDays(dayCount) {
-    this.inc = Math.floor(this.target / dayCount);
-    this.current = this.current + this.inc
-    //console.log(dayCount, this)
+  calibrate(actual) {
+
+    if (actual) {
+      this.target = Number(((this.current / data.currentDayNum) * data.dayCount).toFixed(2) );
+      this.current = 0;
+    }
+
+    let targetInc = Number((this.target / data.dayCount).toFixed(2));
+
+    if (data.balanceSet) {
+      
+      this.inc = Number((data.remainingCredit / data.currentDayNum).toFixed(2));
+
+      if (targetInc > this.inc) {
+        this.inc = targetInc;
+      }
+
+      this.current = this.current + this.inc
+      if (data.remainingCredit >= this.target) {
+        this.futureInc = 0  
+      } else {
+        this.futureInc = Number(((this.target - data.remainingCredit) / (data.dayCount - data.currentDayNum + 1)).toFixed(2));        
+      }
+    } else {
+      this.inc = targetInc;
+      this.current = this.current + this.inc
+      this.futureInc = this.inc
+    }
+    
   }
 
   pushDate(day) {
@@ -67,14 +95,16 @@ class DataSet {
     if (day >= data.now) {
       this.setFuture.push(this.current)
       if (day.getDate() == data.now.getDate() && day.getMonth() == data.now.getMonth()) {
-        console.log('hitting')
+        
         this.setHistory.push(this.current)
       }
+      this.current = this.current + this.futureInc
     } else {
       this.setHistory.push(this.current)
       this.setFuture.push(null)
+      this.current = this.current + this.inc
     }
-    this.current = this.current + this.inc
+    
     if (!setData.isOver && !this.greenDay) {
       this.greenDay = this.set.length;
     }
@@ -155,8 +185,9 @@ class DataCalc {
     data.dataSets.forEach(dSet => {
       if (dSet.remainingSet) {
         dSet.dataSet = new DataSet(0, data.remainingCredit);
+        dSet.dataSet.calibrate(true)
       } else {
-        dSet.dataSet.setTotalDays(data.dayCount)
+        dSet.dataSet.calibrate(false)
       }
     });
 
@@ -253,11 +284,11 @@ class TableRender {
         if (dSet.tabelate) {
           var tr = dSet.dataTR;
           var td = document.createElement('td')
-          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].amount))
+          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].amount.toFixed(2)))
           td.appendChild(document.createElement('br'))
-          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].available))
+          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].available.toFixed(2)))
           td.appendChild(document.createElement('br'))
-          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].over))
+          td.appendChild(document.createTextNode(dSet.dataSet.set[idx].over.toFixed(2)))
           tr.appendChild(td)
 
           if (tblLabel.weekend) {
@@ -336,7 +367,20 @@ let data = {
   lastDay: 26,
   creditLimit: 2500,
   remainingCredit: 0,
-  dataSets: [{
+  dataSets: [
+    {
+      id: 'REMAINING',
+      name: "Remaining",
+      tabelate: false,
+      remainingSet: true,
+      dataSet: null,
+      colors: {
+        back: 'lightblue',
+        point: 'lightblue',
+        border: 'lightblue'
+      }
+    },
+    {
     id: 'LOW',
     name: "Low",
     dataSet: new DataSet(1500, 0),
@@ -371,26 +415,17 @@ let data = {
       point: '#ff7b00',
       border: '#ff7b00'
     }
-  },
-  {
-    id: 'REMAINING',
-    name: "Remaining",
-    tabelate: false,
-    remainingSet: true,
-    dataSet: null,
-    colors: {
-      back: 'lightblue',
-      point: 'lightblue',
-      border: 'lightblue'
-    }
-  }],
+  }
+  
+  ],
   remaining: null,
   tblBody: null,
   tblHead: null,
   now: new Date(),
   startDate: new Date(),
   endDate: new Date(),
-  labels: new Labels()
+  labels: new Labels(),
+  balanceSet: null
 };
 
 (function () {

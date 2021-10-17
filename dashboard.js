@@ -352,9 +352,9 @@ class SideBarRender {
   constructor() {
 
     this.addItem('Day: ' + data.currentDayNum + '/' + data.dayCount, 'clock');
-    this.addItem('Credit Limit: ' + data.creditLimit, 'dollar-sign');
-    this.addItem('Current Balance: ' + data.accountBalance, 'dollar-sign');
-    this.addItem('Remaining: ' + (data.creditLimit - data.accountBalance), 'dollar-sign');
+    this.addItem('Credit Limit: ' + data.creditLimit.toFixed(2), 'dollar-sign');
+    this.addItem('Current Balance: ' + data.accountBalance.toFixed(2), 'dollar-sign');
+    this.addItem('Remaining: ' + (data.creditLimit - data.accountBalance).toFixed(2), 'dollar-sign');
 
     data.dataSets.forEach(dSet => {      
       if (dSet.tabelate) {
@@ -363,7 +363,7 @@ class SideBarRender {
         if (isOver) {
           color='red'
         }
-        this.addItem('Remaining ' + dSet.name + ' : ' + (dSet.dataSet.set[data.currentDayNum-1].over), 'dollar-sign', color);
+        this.addItem('Remaining ' + dSet.name + ' : ' + (dSet.dataSet.set[data.currentDayNum-1].over).toFixed(2), 'dollar-sign', color);
         if (isOver) {          
           if (dSet.dataSet.greenDay) {
             this.addItem('Back to green ' + dSet.name + ' : ' + (data.labels.chartLabels[dSet.dataSet.greenDay-1]), 'dollar-sign', 'green');
@@ -403,7 +403,7 @@ let data = {
     {
       id: 'REMAINING',
       name: "Remaining",
-      tabelate: false,
+      tabelate: true,
       remainingSet: true,
       dataSet: null,
       colors: {
